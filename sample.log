@@ -1,0 +1,9 @@
+203.0.113.9 POST /login 401
+198.51.100.4 GET /products 200
+203.0.113.9 POST /login 401
+192.0.2.15 POST /login 200
+203.0.113.9 POST /login?next=/home 401
+
+broken line
+198.51.100.4 POST /login 401
+203.0.113.9 POST /login 401
