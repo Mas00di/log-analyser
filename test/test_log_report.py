@@ -34,3 +34,10 @@ def test_add_file(report, tmp_path):
     report.add_file(log_file)
     assert report.failed == {"10.0.0.7": 2}
     assert report.skipped == 1
+
+
+def test_attack_is_saved(report):
+    report.add_line("10.0.0.7 GET /.env 404")
+    assert report.attacks == [
+        {"ip": "10.0.0.7", "kind": "secret file", "path": "/.env"}
+    ]

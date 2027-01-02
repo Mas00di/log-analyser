@@ -34,3 +34,15 @@ def test_limit_zero(log_file):
     with pytest.raises(SystemExit) as error:
         main([log_file, "--limit", "0"])
     assert error.value.code == 2
+
+
+def test_not_text(tmp_path):
+    path = tmp_path / "bad.log"
+    path.write_bytes(b"\xff\xfe")
+    assert main([str(path)]) == 2
+
+
+def test_attack_gives_exit_code_1(tmp_path):
+    path = tmp_path / "attack.log"
+    path.write_text("10.0.0.7 GET /.env 404\n", encoding="utf-8")
+    assert main([str(path)]) == 1

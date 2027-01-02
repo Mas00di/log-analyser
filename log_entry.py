@@ -1,4 +1,7 @@
+import re
 from dataclasses import dataclass
+
+REAL_LINE = re.compile(r'(\S+) \S+ \S+ \[[^\]]+\] "(\S+) (\S+) [^"]+" (\d{3})')
 
 
 @dataclass
@@ -14,7 +17,11 @@ class LogEntry:
 
 
 def parse_entry(line: str) -> LogEntry | None:
-    parts = line.split()
+    match = REAL_LINE.match(line)
+    if match:
+        parts = match.groups()
+    else:
+        parts = line.split()
     if len(parts) != 4:
         return None
     ip, method, path, status = parts

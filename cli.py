@@ -23,6 +23,9 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as error:
         print(f"Cannot read {args.path}: {error.strerror}", file=sys.stderr)
         return 2
+    except UnicodeDecodeError:
+        print(f"Not a text file: {args.path}", file=sys.stderr)
+        return 2
 
     attackers = report.attackers(args.limit)
 
@@ -31,14 +34,17 @@ def main(argv: list[str] | None = None) -> int:
             "failed": report.failed,
             "skipped": report.skipped,
             "attackers": attackers,
+            "attacks": report.attacks,
         }
         print(json.dumps(data, indent=2))
     else:
         for ip in attackers:
             print(f"{ip}: {report.failed[ip]} failed logins")
+        for attack in report.attacks:
+            print(f"{attack['ip']}: {attack['kind']}")
         print("Skipped lines:", report.skipped)
 
-    return 1 if attackers else 0
+    return 1 if attackers or report.attacks else 0
 
 
 if __name__ == "__main__":
